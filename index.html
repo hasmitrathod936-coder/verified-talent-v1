@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verified Experience & Fixed Salary Portal (v1)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f2f5f8; padding: 20px; margin: 0; }
+    .container { max-width: 720px; margin: auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    h2 { margin: 0 0 6px 0; color: #1b365d; }
+    .sub { color: #555; font-size: 14px; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .tab-btn { flex: 1; padding: 11px; border: 1px solid #1b365d; background: #fff; color: #1b365d; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    .tab-btn.active { background: #1b365d; color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label { display: block; margin-top: 12px; font-weight: bold; font-size: 13px; color: #222; }
+    input, select, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .row > div { flex: 1; min-width: 200px; }
+    .submit-btn { width: 100%; margin-top: 16px; padding: 11px; background: #0f766e; color: #fff; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .submit-btn:hover { background: #115e59; }
+    .card { border: 1px solid #dce3ea; border-left: 4px solid #0f766e; border-radius: 8px; padding: 14px; margin-top: 14px; background: #f9fbfc; }
+    .card-title { font-size: 16px; font-weight: bold; color: #1b365d; }
+    .meta { font-size: 13px; color: #444; margin-top: 6px; line-height: 1.5; }
+    .salary-tag { display: inline-block; margin-top: 8px; background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+    .links { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .links a { color: #1d4ed8; text-decoration: none; font-weight: bold; }
+    .msg { margin-top: 12px; padding: 10px; border-radius: 6px; background: #ecfdf5; color: #065f46; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Verified Experience & Fixed Salary Portal</h2>
+    <div class="sub">No job posts • Direct experience letter proof • Fixed salary budget match (Version 1)</div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabCandidateBtn" onclick="switchTab('candidate')">👤 Job Seeker (Profile Banayein)</button>
+      <button type="button" class="tab-btn" id="tabHrBtn" onclick="switchTab('hr')">🏢 HR / Founder (Budget Se Search)</button>
+    </div>
+
+    <!-- CANDIDATE PANEL -->
+    <div class="panel active" id="candidatePanel">
+      <form onsubmit="saveProfile(event)">
+        <div class="row">
+          <div>
+            <label>Poora Naam:</label>
+            <input type="text" id="cName" required placeholder="Jaise: Rajesh Patel">
+          </div>
+          <div>
+            <label>Role / Designation:</label>
+            <input type="text" id="cRole" required placeholder="Jaise: Purchase Executive / M.R.">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Phone / WhatsApp Number:</label>
+            <input type="text" id="cPhone" required placeholder="Jaise: 9876543210">
+          </div>
+          <div>
+            <label>Email ID:</label>
+            <input type="email" id="cEmail" required placeholder="name@example.com">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Contact / LinkedIn / Portfolio Link:</label>
+            <input type="url" id="cLink" placeholder="https://linkedin.com/in/your-profile">
+          </div>
+          <div>
+            <label>City / Location:</label>
+            <input type="text" id="cCity" required placeholder="Jaise: Ahmedabad">
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Total Experience (Saal):</label>
+            <input type="number" id="cExp" step="0.5" min="0" required placeholder="Jaise: 4">
+          </div>
+          <div>
+            <label>Fixed Expected Salary (₹ / Month):</label>
+            <input type="number" id="cSalary" min="1000" required placeholder="Jaise: 35000">
+          </div>
+        </div>
+
+        <label>Salary Structure Details (Fixed / In-hand / Allowances):</label>
+        <input type="text" id="cSalaryStruct" required placeholder="Jaise: ₹35,000 Fixed In-hand + ₹4,000 TA/DA (No bargaining)">
+
+        <label>Experience Letter Link / Company & Relieving Proof:</label>
+        <input type="text" id="cExpLetter" required placeholder="Jaise: ABC Pharma Ltd (2022-2026) - Drive/Letter Link">
+
+        <label>Key Work Summary:</label>
+        <textarea id="cSummary" rows="2" placeholder="Apne kaam ka short summary likhein..."></textarea>
+
+        <button type="submit" class="submit-btn">✅ Profile Save Karein</button>
+        <div class="msg" id="saveMsg">Profile save ho gayi hai! Ab aap "HR / Founder" tab mein jaakar filter aur contact test kar sakte hain.</div>
+      </form>
+    </div>
+
+    <!-- HR PANEL -->
+    <div class="panel" id="hrPanel">
+      <div class="row">
+        <div>
+          <label>Aapka Max Salary Budget (₹ / Month):</label>
+          <input type="number" id="hrBudget" placeholder="Jaise: 40000" oninput="renderCandidates()">
+        </div>
+        <div>
+          <label>Role ya City Filter (Optional):</label>
+          <input type="text" id="hrKeyword" placeholder="Jaise: Purchase ya Ahmedabad" oninput="renderCandidates()">
+        </div>
+      </div>
+
+      <div id="candidateList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "vt_profiles_v1";
+
+    const sampleProfiles = [
+      {
+        name: "Hasmit Rathod",
+        role: "Purchase & Field Operations Lead",
+        phone: "9825000000",
+        email: "sample.ops@example.com",
+        link: "https://github.com",
+        city: "Ahmedabad",
+        exp: 6,
+        salary: 32000,
+        salaryStruct: "₹32,000 Fixed Monthly (Zero verbal negotiation)",
+        expLetter: "Verified Experience Letter Available (2020 - 2024)",
+        summary: "Vendor coordination, procurement workflows, aur field operations ka hands-on experience."
+      }
+    ];
+
+    function getProfiles() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleProfiles));
+        return sampleProfiles;
+      }
+      return JSON.parse(saved);
+    }
+
+    function switchTab(tab) {
+      const isCand = tab === "candidate";
+      document.getElementById("tabCandidateBtn").classList.toggle("active", isCand);
+      document.getElementById("tabHrBtn").classList.toggle("active", !isCand);
+      document.getElementById("candidatePanel").classList.toggle("active", isCand);
+      document.getElementById("hrPanel").classList.toggle("active", !isCand);
+      if (!isCand) renderCandidates();
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const profile = {
+        name: document.getElementById("cName").value.trim(),
+        role: document.getElementById("cRole").value.trim(),
+        phone: document.getElementById("cPhone").value.trim(),
+        email: document.getElementById("cEmail").value.trim(),
+        link: document.getElementById("cLink").value.trim(),
+        city: document.getElementById("cCity").value.trim(),
+        exp: Number(document.getElementById("cExp").value) || 0,
+        salary: Number(document.getElementById("cSalary").value) || 0,
+        salaryStruct: document.getElementById("cSalaryStruct").value.trim(),
+        expLetter: document.getElementById("cExpLetter").value.trim(),
+        summary: document.getElementById("cSummary").value.trim()
+      };
+
+      const profiles = getProfiles();
+      profiles.unshift(profile);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+
+      e.target.reset();
+      const msg = document.getElementById("saveMsg");
+      msg.style.display = "block";
+      setTimeout(() => { msg.style.display = "none"; }, 4000);
+    }
+
+    function renderCandidates() {
+      const budget = Number(document.getElementById("hrBudget").value) || Infinity;
+      const keyword = document.getElementById("hrKeyword").value.trim().toLowerCase();
+      const list = document.getElementById("candidateList");
+      const profiles = getProfiles();
+
+      const filtered = profiles.filter((p) => {
+        const withinBudget = p.salary <= budget;
+        const matchesKeyword =
+          !keyword ||
+          p.role.toLowerCase().includes(keyword) ||
+          p.city.toLowerCase().includes(keyword) ||
+          p.name.toLowerCase().includes(keyword);
+        return withinBudget && matchesKeyword;
+      });
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="card"><div class="meta">Is budget ya filter ke hisab se koi profile nahi mili. Budget thoda badha kar dekhein.</div></div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map((p) => {
+        const cleanPhone = p.phone.replace(/\D/g, "");
+        const waLink = cleanPhone ? `https://wa.me/91${cleanPhone}` : "#";
+        return `
+          <div class="card">
+            <div class="card-title">${p.name} — ${p.role}</div>
+            <div class="meta">
+              <strong>City:</strong> ${p.city} | <strong>Experience:</strong> ${p.exp} yrs<br>
+              <strong>Experience Letter:</strong> ${p.expLetter}<br>
+              <strong>Salary Structure:</strong> ${p.salaryStruct}<br>
+              ${p.summary ? `<strong>Summary:</strong> ${p.summary}<br>` : ""}
+              <strong>Contact:</strong> ${p.phone} | ${p.email}
+            </div>
+            <div class="salary-tag">Fixed Salary: ₹${p.salary.toLocaleString("en-IN")} / month</div>
+            <div class="links">
+              ${cleanPhone ? `<a href="tel:${cleanPhone}">📞 Call</a>` : ""}
+              ${cleanPhone ? `<a href="${waLink}" target="_blank">💬 WhatsApp</a>` : ""}
+              ${p.link ? `<a href="${p.link}" target="_blank">🔗 Profile Link</a>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+  </script>
+</body>
+</html>
