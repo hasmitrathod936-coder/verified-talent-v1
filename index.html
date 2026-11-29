@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verified Experience & Fixed Salary Portal (v2)</title>
+  <title>Verified Experience & Fixed Salary Portal (v3)</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f2f5f8; padding: 20px; margin: 0; }
     .container { max-width: 740px; margin: auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
@@ -23,10 +23,16 @@
     .submit-btn:hover { background: #115e59; }
     .invite-btn { margin-top: 10px; padding: 8px 14px; background: #1b365d; color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
     .invite-btn:hover { background: #132846; }
+    .del-btn { margin-top: 10px; margin-left: 8px; padding: 7px 12px; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .accept-btn { padding: 6px 12px; background: #0f766e; color: #fff; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; margin-right: 8px; }
+    .decline-btn { padding: 6px 12px; background: #e2e8f0; color: #334155; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; }
     .card { border: 1px solid #dce3ea; border-left: 4px solid #0f766e; border-radius: 8px; padding: 14px; margin-top: 14px; background: #f9fbfc; }
     .card-title { font-size: 16px; font-weight: bold; color: #1b365d; }
     .meta { font-size: 13px; color: #444; margin-top: 6px; line-height: 1.5; }
     .badge-ind { display: inline-block; background: #e0e7ff; color: #1e3a8a; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 6px; }
+    .status-pill { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 11px; font-weight: bold; background: #fef3c7; color: #92400e; }
+    .status-accepted { background: #d1fae5; color: #065f46; }
+    .status-declined { background: #fee2e2; color: #991b1b; }
     .salary-tag { display: inline-block; margin-top: 8px; background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
     .privacy-note { font-size: 12px; color: #64748b; margin-top: 8px; font-style: italic; }
     .invite-box { margin-top: 10px; padding: 10px; background: #eef2f6; border-radius: 6px; display: none; }
@@ -39,7 +45,7 @@
   <div class="container">
     <h2>Verified Experience & Fixed Salary Portal</h2>
     <div class="sub">One-time candidate profile • Verified experience proof • HR invite messages only (no direct call/WhatsApp)</div>
-    <div class="api-bar" id="apiSyncStatus">Worker Sync: Connecting...</div>
+    <div class="api-bar" id="apiSyncStatus">KV Database Sync: Connecting...</div>
 
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabCandidateBtn" onclick="switchTab('candidate')">👤 Job Seeker (Profile & Invites)</button>
@@ -100,7 +106,7 @@
         <textarea id="cSummary" rows="2" placeholder="Apne kaam ka short summary likhein..."></textarea>
 
         <button type="submit" class="submit-btn">✅ Profile Save Karein (Ek Baar)</button>
-        <div class="msg" id="saveMsg">Profile save ho gayi hai! Ab HR aapko invite message bhej sakega.</div>
+        <div class="msg" id="saveMsg">Profile permanent cloud database mein save ho gayi hai!</div>
       </form>
 
       <div class="section-head">📩 Received HR Invite Messages</div>
@@ -135,47 +141,23 @@
 
   <script>
     const API_URL = "https://lingering-bar-6378.hasmitrathod936.workers.dev/";
-    const PROFILE_KEY = "vt_profiles_v2";
-    const INVITE_KEY = "vt_invites_v2";
-
-    const fallbackProfiles = [
-      {
-        id: "cand_1",
-        industry: "Pharma & Healthcare",
-        name: "Hasmit Rathod",
-        role: "Purchase & Field Operations Lead",
-        city: "Ahmedabad",
-        exp: 6,
-        salary: 32000,
-        salaryStruct: "₹32,000 Fixed Monthly (Zero verbal negotiation)",
-        expLetter: "Verified Experience Letter Available (2020 - 2024)",
-        summary: "Vendor coordination, procurement workflows, aur operations ka hands-on experience."
-      }
-    ];
-
-    let profilesCache = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || fallbackProfiles;
-    let invitesCache = JSON.parse(localStorage.getItem(INVITE_KEY) || "[]");
+    let profilesCache = [];
+    let invitesCache = [];
 
     async function syncFromWorker() {
       const statusEl = document.getElementById("apiSyncStatus");
       try {
         const res = await fetch(`${API_URL}?action=portal_data`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.profiles) && data.profiles.length > 0) {
-            profilesCache = data.profiles;
-            localStorage.setItem(PROFILE_KEY, JSON.stringify(profilesCache));
-          }
-          if (Array.isArray(data.invites)) {
-            invitesCache = data.invites;
-            localStorage.setItem(INVITE_KEY, JSON.stringify(invitesCache));
-          }
-          statusEl.innerText = "✅ Worker Sync: Connected to Cloudflare Worker";
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          profilesCache = data.profiles || [];
+          invitesCache = data.invites || [];
+          statusEl.innerText = `✅ ${data.storage || "Cloudflare KV"}: ${profilesCache.length} Profiles • ${invitesCache.length} Invites`;
         } else {
-          statusEl.innerText = "⚠️ Worker Sync: Using local cache";
+          statusEl.innerText = "⚠️ KV Sync Warning: Check Worker binding";
         }
       } catch (e) {
-        statusEl.innerText = "⚠️ Worker Sync: Offline mode (local cache active)";
+        statusEl.innerText = "⚠️ KV Sync Error: Network check karein";
       }
       renderInvites();
       renderCandidates();
@@ -206,22 +188,20 @@
         summary: document.getElementById("cSummary").value.trim()
       };
 
-      profilesCache.unshift(profile);
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profilesCache));
-
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "profile", profile })
-        });
-      } catch (err) {}
-
-      e.target.reset();
-      const msg = document.getElementById("saveMsg");
-      msg.style.display = "block";
-      setTimeout(() => { msg.style.display = "none"; }, 4000);
-      renderCandidates();
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "profile", profile })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        profilesCache = data.profiles;
+        e.target.reset();
+        const msg = document.getElementById("saveMsg");
+        msg.style.display = "block";
+        setTimeout(() => { msg.style.display = "none"; }, 4000);
+        syncFromWorker();
+      }
     }
 
     function toggleInviteBox(id) {
@@ -244,25 +224,45 @@
         candName,
         hrSender,
         inviteText,
+        status: "Pending",
         sentAt: new Date().toLocaleString("en-IN")
       };
 
-      invitesCache.unshift(invite);
-      localStorage.setItem(INVITE_KEY, JSON.stringify(invitesCache));
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "invite", invite })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        invitesCache = data.invites;
+        alert(`Invite message "${candName}" ke liye save ho gaya hai!`);
+        syncFromWorker();
+      }
+    }
 
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: "invite", invite })
-        });
-      } catch (err) {}
+    async function updateInviteStatus(id, status) {
+      const res = await fetch(API_URL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ type: "invite_status", id, status })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        invitesCache = data.invites;
+        renderInvites();
+      }
+    }
 
-      document.getElementById("hrSender_" + candId).value = "";
-      document.getElementById("inviteMsg_" + candId).value = "";
-      document.getElementById("inviteBox_" + candId).style.display = "none";
-      alert(`Invite message "${candName}" ke liye bhej diya gaya hai!`);
-      renderInvites();
+    async function deleteItem(type, id) {
+      if (!confirm("Kya aap is record ko permanently delete karna chahte hain?")) return;
+      const res = await fetch(`${API_URL}?type=${encodeURIComponent(type)}&id=${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      const data = await res.json();
+      if (data.ok) {
+        syncFromWorker();
+      }
     }
 
     function renderInvites() {
@@ -271,14 +271,23 @@
         container.innerHTML = `<div class="invite-item">Abhi koi invite message nahi aaya hai. "HR / Founder" tab se ek test invite bhej kar dekhein.</div>`;
         return;
       }
-      container.innerHTML = invitesCache.map((inv) => `
-        <div class="invite-item">
-          <strong>To Candidate:</strong> ${inv.candName} <br>
-          <strong>From (HR / Founder):</strong> ${inv.hrSender} <br>
-          <strong>Invite Message:</strong> ${inv.inviteText} <br>
-          <span style="color:#64748b;font-size:12px;">Sent: ${inv.sentAt}</span>
-        </div>
-      `).join("");
+      container.innerHTML = invitesCache.map((inv) => {
+        const st = inv.status || "Pending";
+        const pillClass = st === "Accepted" ? "status-pill status-accepted" : st === "Declined" ? "status-pill status-declined" : "status-pill";
+        return `
+          <div class="invite-item">
+            <strong>To Candidate:</strong> ${inv.candName} <span class="${pillClass}">${st}</span><br>
+            <strong>From (HR / Founder):</strong> ${inv.hrSender} <br>
+            <strong>Invite Message:</strong> ${inv.inviteText} <br>
+            <span style="color:#64748b;font-size:12px;">Sent: ${inv.sentAt}</span>
+            <div style="margin-top:8px;">
+              <button type="button" class="accept-btn" onclick="updateInviteStatus('${inv.id}', 'Accepted')">✓ Accept Invite</button>
+              <button type="button" class="decline-btn" onclick="updateInviteStatus('${inv.id}', 'Declined')">✕ Decline</button>
+              <button type="button" class="del-btn" style="margin-top:0;" onclick="deleteItem('invite', '${inv.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function renderCandidates() {
@@ -317,6 +326,7 @@
           <div class="privacy-note">Direct Call / WhatsApp disabled — contact sirf Invite Message ke zariye.</div>
 
           <button type="button" class="invite-btn" onclick="toggleInviteBox('${p.id}')">✉️ Send Invite Message</button>
+          <button type="button" class="del-btn" onclick="deleteItem('profile', '${p.id}')">Delete Profile</button>
 
           <div class="invite-box" id="inviteBox_${p.id}">
             <label>Aapka Naam / Company / Role:</label>
