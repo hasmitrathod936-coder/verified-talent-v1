@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verified Experience & Fixed Salary Portal (v1)</title>
+  <title>Verified Experience & Fixed Salary Portal (v1.1)</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f2f5f8; padding: 20px; margin: 0; }
-    .container { max-width: 720px; margin: auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    .container { max-width: 740px; margin: auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h2 { margin: 0 0 6px 0; color: #1b365d; }
     .sub { color: #555; font-size: 14px; margin-bottom: 18px; }
     .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
@@ -15,28 +15,32 @@
     .panel { display: none; }
     .panel.active { display: block; }
     label { display: block; margin-top: 12px; font-weight: bold; font-size: 13px; color: #222; }
-    input, select, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+    input, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
     .row { display: flex; gap: 12px; flex-wrap: wrap; }
     .row > div { flex: 1; min-width: 200px; }
     .submit-btn { width: 100%; margin-top: 16px; padding: 11px; background: #0f766e; color: #fff; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
     .submit-btn:hover { background: #115e59; }
+    .invite-btn { margin-top: 10px; padding: 8px 14px; background: #1b365d; color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .invite-btn:hover { background: #132846; }
     .card { border: 1px solid #dce3ea; border-left: 4px solid #0f766e; border-radius: 8px; padding: 14px; margin-top: 14px; background: #f9fbfc; }
     .card-title { font-size: 16px; font-weight: bold; color: #1b365d; }
     .meta { font-size: 13px; color: #444; margin-top: 6px; line-height: 1.5; }
     .salary-tag { display: inline-block; margin-top: 8px; background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
-    .links { margin-top: 10px; display: flex; gap: 12px; flex-wrap: wrap; font-size: 13px; }
-    .links a { color: #1d4ed8; text-decoration: none; font-weight: bold; }
+    .privacy-note { font-size: 12px; color: #64748b; margin-top: 8px; font-style: italic; }
+    .invite-box { margin-top: 10px; padding: 10px; background: #eef2f6; border-radius: 6px; display: none; }
+    .invite-item { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: 12px; margin-top: 10px; font-size: 13px; line-height: 1.5; }
     .msg { margin-top: 12px; padding: 10px; border-radius: 6px; background: #ecfdf5; color: #065f46; font-size: 13px; display: none; }
+    .section-head { margin-top: 24px; padding-top: 14px; border-top: 1px solid #e2e8f0; color: #1b365d; font-size: 16px; font-weight: bold; }
   </style>
 </head>
 <body>
   <div class="container">
     <h2>Verified Experience & Fixed Salary Portal</h2>
-    <div class="sub">No job posts • Direct experience letter proof • Fixed salary budget match (Version 1)</div>
+    <div class="sub">One-time candidate profile • Verified experience proof • HR invite messages only (no direct call/WhatsApp)</div>
 
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabCandidateBtn" onclick="switchTab('candidate')">👤 Job Seeker (Profile Banayein)</button>
-      <button type="button" class="tab-btn" id="tabHrBtn" onclick="switchTab('hr')">🏢 HR / Founder (Budget Se Search)</button>
+      <button type="button" class="tab-btn active" id="tabCandidateBtn" onclick="switchTab('candidate')">👤 Job Seeker (Profile & Invites)</button>
+      <button type="button" class="tab-btn" id="tabHrBtn" onclick="switchTab('hr')">🏢 HR / Founder (Budget & Invite)</button>
     </div>
 
     <!-- CANDIDATE PANEL -->
@@ -55,19 +59,8 @@
 
         <div class="row">
           <div>
-            <label>Phone / WhatsApp Number:</label>
-            <input type="text" id="cPhone" required placeholder="Jaise: 9876543210">
-          </div>
-          <div>
-            <label>Email ID:</label>
-            <input type="email" id="cEmail" required placeholder="name@example.com">
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label>Contact / LinkedIn / Portfolio Link:</label>
-            <input type="url" id="cLink" placeholder="https://linkedin.com/in/your-profile">
+            <label>Private Contact / Email (Sirf System Record Ke Liye):</label>
+            <input type="text" id="cContact" required placeholder="Jaise: name@example.com / private ref">
           </div>
           <div>
             <label>City / Location:</label>
@@ -86,18 +79,21 @@
           </div>
         </div>
 
-        <label>Salary Structure Details (Fixed / In-hand / Allowances):</label>
-        <input type="text" id="cSalaryStruct" required placeholder="Jaise: ₹35,000 Fixed In-hand + ₹4,000 TA/DA (No bargaining)">
+        <label>Fixed Salary Structure Details (No Bargaining):</label>
+        <input type="text" id="cSalaryStruct" required placeholder="Jaise: ₹35,000 Fixed In-hand + ₹4,000 Fixed Allowance">
 
         <label>Experience Letter Link / Company & Relieving Proof:</label>
-        <input type="text" id="cExpLetter" required placeholder="Jaise: ABC Pharma Ltd (2022-2026) - Drive/Letter Link">
+        <input type="text" id="cExpLetter" required placeholder="Jaise: ABC Pharma Ltd (2022-2026) - Verified Letter Link">
 
         <label>Key Work Summary:</label>
         <textarea id="cSummary" rows="2" placeholder="Apne kaam ka short summary likhein..."></textarea>
 
-        <button type="submit" class="submit-btn">✅ Profile Save Karein</button>
-        <div class="msg" id="saveMsg">Profile save ho gayi hai! Ab aap "HR / Founder" tab mein jaakar filter aur contact test kar sakte hain.</div>
+        <button type="submit" class="submit-btn">✅ Profile Save Karein (Ek Baar)</button>
+        <div class="msg" id="saveMsg">Profile save ho gayi hai! Ab HR aapko invite message bhej sakega.</div>
       </form>
+
+      <div class="section-head">📩 Received HR Invite Messages</div>
+      <div id="invitesList"></div>
     </div>
 
     <!-- HR PANEL -->
@@ -118,31 +114,34 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "vt_profiles_v1";
+    const PROFILE_KEY = "vt_profiles_v1_1";
+    const INVITE_KEY = "vt_invites_v1_1";
 
     const sampleProfiles = [
       {
+        id: "cand_1",
         name: "Hasmit Rathod",
         role: "Purchase & Field Operations Lead",
-        phone: "9825000000",
-        email: "sample.ops@example.com",
-        link: "https://github.com",
         city: "Ahmedabad",
         exp: 6,
         salary: 32000,
         salaryStruct: "₹32,000 Fixed Monthly (Zero verbal negotiation)",
         expLetter: "Verified Experience Letter Available (2020 - 2024)",
-        summary: "Vendor coordination, procurement workflows, aur field operations ka hands-on experience."
+        summary: "Vendor coordination, procurement workflows, aur operations ka hands-on experience."
       }
     ];
 
     function getProfiles() {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(PROFILE_KEY);
       if (!saved) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleProfiles));
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(sampleProfiles));
         return sampleProfiles;
       }
       return JSON.parse(saved);
+    }
+
+    function getInvites() {
+      return JSON.parse(localStorage.getItem(INVITE_KEY) || "[]");
     }
 
     function switchTab(tab) {
@@ -151,17 +150,16 @@
       document.getElementById("tabHrBtn").classList.toggle("active", !isCand);
       document.getElementById("candidatePanel").classList.toggle("active", isCand);
       document.getElementById("hrPanel").classList.toggle("active", !isCand);
-      if (!isCand) renderCandidates();
+      if (isCand) renderInvites();
+      else renderCandidates();
     }
 
     function saveProfile(e) {
       e.preventDefault();
       const profile = {
+        id: "cand_" + Date.now(),
         name: document.getElementById("cName").value.trim(),
         role: document.getElementById("cRole").value.trim(),
-        phone: document.getElementById("cPhone").value.trim(),
-        email: document.getElementById("cEmail").value.trim(),
-        link: document.getElementById("cLink").value.trim(),
         city: document.getElementById("cCity").value.trim(),
         exp: Number(document.getElementById("cExp").value) || 0,
         salary: Number(document.getElementById("cSalary").value) || 0,
@@ -172,12 +170,60 @@
 
       const profiles = getProfiles();
       profiles.unshift(profile);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
 
       e.target.reset();
       const msg = document.getElementById("saveMsg");
       msg.style.display = "block";
       setTimeout(() => { msg.style.display = "none"; }, 4000);
+    }
+
+    function toggleInviteBox(id) {
+      const box = document.getElementById("inviteBox_" + id);
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function sendInvite(candId, candName) {
+      const hrSender = document.getElementById("hrSender_" + candId).value.trim();
+      const inviteText = document.getElementById("inviteMsg_" + candId).value.trim();
+
+      if (!hrSender || !inviteText) {
+        alert("Please HR/Company ka naam aur invite message dono likhein.");
+        return;
+      }
+
+      const invites = getInvites();
+      invites.unshift({
+        id: "inv_" + Date.now(),
+        candId,
+        candName,
+        hrSender,
+        inviteText,
+        sentAt: new Date().toLocaleString("en-IN")
+      });
+      localStorage.setItem(INVITE_KEY, JSON.stringify(invites));
+
+      document.getElementById("hrSender_" + candId).value = "";
+      document.getElementById("inviteMsg_" + candId).value = "";
+      document.getElementById("inviteBox_" + candId).style.display = "none";
+      alert(`Invite message "${candName}" ke liye bhej diya gaya hai!`);
+    }
+
+    function renderInvites() {
+      const invites = getInvites();
+      const container = document.getElementById("invitesList");
+      if (invites.length === 0) {
+        container.innerHTML = `<div class="invite-item">Abhi koi invite message nahi aaya hai. "HR / Founder" tab se ek test invite bhej kar dekhein.</div>`;
+        return;
+      }
+      container.innerHTML = invites.map((inv) => `
+        <div class="invite-item">
+          <strong>To Candidate:</strong> ${inv.candName} <br>
+          <strong>From (HR / Founder):</strong> ${inv.hrSender} <br>
+          <strong>Invite Message:</strong> ${inv.inviteText} <br>
+          <span style="color:#64748b;font-size:12px;">Sent: ${inv.sentAt}</span>
+        </div>
+      `).join("");
     }
 
     function renderCandidates() {
@@ -197,33 +243,36 @@
       });
 
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="card"><div class="meta">Is budget ya filter ke hisab se koi profile nahi mili. Budget thoda badha kar dekhein.</div></div>`;
+        list.innerHTML = `<div class="card"><div class="meta">Is budget ya filter ke hisab se koi profile nahi mili.</div></div>`;
         return;
       }
 
-      list.innerHTML = filtered.map((p) => {
-        const cleanPhone = p.phone.replace(/\D/g, "");
-        const waLink = cleanPhone ? `https://wa.me/91${cleanPhone}` : "#";
-        return `
-          <div class="card">
-            <div class="card-title">${p.name} — ${p.role}</div>
-            <div class="meta">
-              <strong>City:</strong> ${p.city} | <strong>Experience:</strong> ${p.exp} yrs<br>
-              <strong>Experience Letter:</strong> ${p.expLetter}<br>
-              <strong>Salary Structure:</strong> ${p.salaryStruct}<br>
-              ${p.summary ? `<strong>Summary:</strong> ${p.summary}<br>` : ""}
-              <strong>Contact:</strong> ${p.phone} | ${p.email}
-            </div>
-            <div class="salary-tag">Fixed Salary: ₹${p.salary.toLocaleString("en-IN")} / month</div>
-            <div class="links">
-              ${cleanPhone ? `<a href="tel:${cleanPhone}">📞 Call</a>` : ""}
-              ${cleanPhone ? `<a href="${waLink}" target="_blank">💬 WhatsApp</a>` : ""}
-              ${p.link ? `<a href="${p.link}" target="_blank">🔗 Profile Link</a>` : ""}
-            </div>
+      list.innerHTML = filtered.map((p) => `
+        <div class="card">
+          <div class="card-title">${p.name} — ${p.role}</div>
+          <div class="meta">
+            <strong>City:</strong> ${p.city} | <strong>Experience:</strong> ${p.exp} yrs<br>
+            <strong>Experience Letter:</strong> ${p.expLetter}<br>
+            <strong>Salary Structure:</strong> ${p.salaryStruct}<br>
+            ${p.summary ? `<strong>Summary:</strong> ${p.summary}<br>` : ""}
           </div>
-        `;
-      }).join("");
+          <div class="salary-tag">Fixed Salary: ₹${p.salary.toLocaleString("en-IN")} / month</div>
+          <div class="privacy-note">Direct Call / WhatsApp disabled — contact sirf Invite Message ke zariye.</div>
+
+          <button type="button" class="invite-btn" onclick="toggleInviteBox('${p.id}')">✉️ Send Invite Message</button>
+
+          <div class="invite-box" id="inviteBox_${p.id}">
+            <label>Aapka Naam / Company / Role:</label>
+            <input type="text" id="hrSender_${p.id}" placeholder="Jaise: Vikram Shah • Apex Pharma • Purchase Lead">
+            <label>Invite Message (Budget & Next Step):</label>
+            <textarea id="inviteMsg_${p.id}" rows="2" placeholder="Jaise: Aapka fixed CTC hamare budget mein fit hai. Kya aap is role ke liye interested hain?"></textarea>
+            <button type="button" class="submit-btn" style="margin-top:10px;padding:8px;font-size:13px;" onclick="sendInvite('${p.id}', '${p.name.replace(/'/g, "\\'")}')">Invite Bhejein</button>
+          </div>
+        </div>
+      `).join("");
     }
+
+    renderInvites();
   </script>
 </body>
 </html>
