@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Verified Experience & Fixed Salary Portal (v1.1)</title>
+  <title>Verified Experience & Fixed Salary Portal (v2)</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f2f5f8; padding: 20px; margin: 0; }
     .container { max-width: 740px; margin: auto; background: #fff; padding: 22px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
     h2 { margin: 0 0 6px 0; color: #1b365d; }
-    .sub { color: #555; font-size: 14px; margin-bottom: 18px; }
+    .sub { color: #555; font-size: 14px; margin-bottom: 12px; }
+    .api-bar { font-size: 12px; background: #eef2f6; color: #334155; padding: 7px 12px; border-radius: 6px; margin-bottom: 18px; }
     .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
     .tab-btn { flex: 1; padding: 11px; border: 1px solid #1b365d; background: #fff; color: #1b365d; font-weight: bold; border-radius: 6px; cursor: pointer; }
     .tab-btn.active { background: #1b365d; color: #fff; }
     .panel { display: none; }
     .panel.active { display: block; }
     label { display: block; margin-top: 12px; font-weight: bold; font-size: 13px; color: #222; }
-    input, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+    input, select, textarea { width: 100%; padding: 9px; margin-top: 4px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
     .row { display: flex; gap: 12px; flex-wrap: wrap; }
     .row > div { flex: 1; min-width: 200px; }
     .submit-btn { width: 100%; margin-top: 16px; padding: 11px; background: #0f766e; color: #fff; border: none; border-radius: 6px; font-size: 15px; font-weight: bold; cursor: pointer; }
@@ -25,6 +26,7 @@
     .card { border: 1px solid #dce3ea; border-left: 4px solid #0f766e; border-radius: 8px; padding: 14px; margin-top: 14px; background: #f9fbfc; }
     .card-title { font-size: 16px; font-weight: bold; color: #1b365d; }
     .meta { font-size: 13px; color: #444; margin-top: 6px; line-height: 1.5; }
+    .badge-ind { display: inline-block; background: #e0e7ff; color: #1e3a8a; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 6px; }
     .salary-tag { display: inline-block; margin-top: 8px; background: #e6fffa; color: #0f766e; border: 1px solid #99f6e4; padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: bold; }
     .privacy-note { font-size: 12px; color: #64748b; margin-top: 8px; font-style: italic; }
     .invite-box { margin-top: 10px; padding: 10px; background: #eef2f6; border-radius: 6px; display: none; }
@@ -37,6 +39,7 @@
   <div class="container">
     <h2>Verified Experience & Fixed Salary Portal</h2>
     <div class="sub">One-time candidate profile • Verified experience proof • HR invite messages only (no direct call/WhatsApp)</div>
+    <div class="api-bar" id="apiSyncStatus">Worker Sync: Connecting...</div>
 
     <div class="tabs">
       <button type="button" class="tab-btn active" id="tabCandidateBtn" onclick="switchTab('candidate')">👤 Job Seeker (Profile & Invites)</button>
@@ -48,19 +51,24 @@
       <form onsubmit="saveProfile(event)">
         <div class="row">
           <div>
-            <label>Poora Naam:</label>
-            <input type="text" id="cName" required placeholder="Jaise: Rajesh Patel">
+            <label>Industry:</label>
+            <select id="cIndustry">
+              <option value="Pharma & Healthcare">Pharma & Healthcare</option>
+              <option value="Purchase & Supply Chain">Purchase & Supply Chain</option>
+              <option value="Manufacturing & Ops">Manufacturing & Ops</option>
+              <option value="Sales & Field">Sales & Field</option>
+            </select>
           </div>
           <div>
-            <label>Role / Designation:</label>
-            <input type="text" id="cRole" required placeholder="Jaise: Purchase Executive / M.R.">
+            <label>Poora Naam:</label>
+            <input type="text" id="cName" required placeholder="Jaise: Rajesh Patel">
           </div>
         </div>
 
         <div class="row">
           <div>
-            <label>Private Contact / Email (Sirf System Record Ke Liye):</label>
-            <input type="text" id="cContact" required placeholder="Jaise: name@example.com / private ref">
+            <label>Role / Designation:</label>
+            <input type="text" id="cRole" required placeholder="Jaise: Purchase Executive / M.R.">
           </div>
           <div>
             <label>City / Location:</label>
@@ -70,14 +78,17 @@
 
         <div class="row">
           <div>
+            <label>Private Contact / Email (Sirf System Record Ke Liye):</label>
+            <input type="text" id="cContact" required placeholder="Jaise: name@example.com / private ref">
+          </div>
+          <div>
             <label>Total Experience (Saal):</label>
             <input type="number" id="cExp" step="0.5" min="0" required placeholder="Jaise: 4">
           </div>
-          <div>
-            <label>Fixed Expected Salary (₹ / Month):</label>
-            <input type="number" id="cSalary" min="1000" required placeholder="Jaise: 35000">
-          </div>
         </div>
+
+        <label>Fixed Expected Salary (₹ / Month):</label>
+        <input type="number" id="cSalary" min="1000" required placeholder="Jaise: 35000">
 
         <label>Fixed Salary Structure Details (No Bargaining):</label>
         <input type="text" id="cSalaryStruct" required placeholder="Jaise: ₹35,000 Fixed In-hand + ₹4,000 Fixed Allowance">
@@ -104,22 +115,33 @@
           <input type="number" id="hrBudget" placeholder="Jaise: 40000" oninput="renderCandidates()">
         </div>
         <div>
-          <label>Role ya City Filter (Optional):</label>
-          <input type="text" id="hrKeyword" placeholder="Jaise: Purchase ya Ahmedabad" oninput="renderCandidates()">
+          <label>Industry Filter:</label>
+          <select id="hrIndustry" onchange="renderCandidates()">
+            <option value="">All Industries</option>
+            <option value="Pharma & Healthcare">Pharma & Healthcare</option>
+            <option value="Purchase & Supply Chain">Purchase & Supply Chain</option>
+            <option value="Manufacturing & Ops">Manufacturing & Ops</option>
+            <option value="Sales & Field">Sales & Field</option>
+          </select>
         </div>
       </div>
+
+      <label>Role ya City Filter (Optional):</label>
+      <input type="text" id="hrKeyword" placeholder="Jaise: Purchase ya Ahmedabad" oninput="renderCandidates()">
 
       <div id="candidateList"></div>
     </div>
   </div>
 
   <script>
-    const PROFILE_KEY = "vt_profiles_v1_1";
-    const INVITE_KEY = "vt_invites_v1_1";
+    const API_URL = "https://lingering-bar-6378.hasmitrathod936.workers.dev/";
+    const PROFILE_KEY = "vt_profiles_v2";
+    const INVITE_KEY = "vt_invites_v2";
 
-    const sampleProfiles = [
+    const fallbackProfiles = [
       {
         id: "cand_1",
+        industry: "Pharma & Healthcare",
         name: "Hasmit Rathod",
         role: "Purchase & Field Operations Lead",
         city: "Ahmedabad",
@@ -131,17 +153,32 @@
       }
     ];
 
-    function getProfiles() {
-      const saved = localStorage.getItem(PROFILE_KEY);
-      if (!saved) {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(sampleProfiles));
-        return sampleProfiles;
-      }
-      return JSON.parse(saved);
-    }
+    let profilesCache = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null") || fallbackProfiles;
+    let invitesCache = JSON.parse(localStorage.getItem(INVITE_KEY) || "[]");
 
-    function getInvites() {
-      return JSON.parse(localStorage.getItem(INVITE_KEY) || "[]");
+    async function syncFromWorker() {
+      const statusEl = document.getElementById("apiSyncStatus");
+      try {
+        const res = await fetch(`${API_URL}?action=portal_data`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.profiles) && data.profiles.length > 0) {
+            profilesCache = data.profiles;
+            localStorage.setItem(PROFILE_KEY, JSON.stringify(profilesCache));
+          }
+          if (Array.isArray(data.invites)) {
+            invitesCache = data.invites;
+            localStorage.setItem(INVITE_KEY, JSON.stringify(invitesCache));
+          }
+          statusEl.innerText = "✅ Worker Sync: Connected to Cloudflare Worker";
+        } else {
+          statusEl.innerText = "⚠️ Worker Sync: Using local cache";
+        }
+      } catch (e) {
+        statusEl.innerText = "⚠️ Worker Sync: Offline mode (local cache active)";
+      }
+      renderInvites();
+      renderCandidates();
     }
 
     function switchTab(tab) {
@@ -154,10 +191,11 @@
       else renderCandidates();
     }
 
-    function saveProfile(e) {
+    async function saveProfile(e) {
       e.preventDefault();
       const profile = {
         id: "cand_" + Date.now(),
+        industry: document.getElementById("cIndustry").value,
         name: document.getElementById("cName").value.trim(),
         role: document.getElementById("cRole").value.trim(),
         city: document.getElementById("cCity").value.trim(),
@@ -168,14 +206,22 @@
         summary: document.getElementById("cSummary").value.trim()
       };
 
-      const profiles = getProfiles();
-      profiles.unshift(profile);
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profiles));
+      profilesCache.unshift(profile);
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(profilesCache));
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "profile", profile })
+        });
+      } catch (err) {}
 
       e.target.reset();
       const msg = document.getElementById("saveMsg");
       msg.style.display = "block";
       setTimeout(() => { msg.style.display = "none"; }, 4000);
+      renderCandidates();
     }
 
     function toggleInviteBox(id) {
@@ -183,7 +229,7 @@
       box.style.display = box.style.display === "block" ? "none" : "block";
     }
 
-    function sendInvite(candId, candName) {
+    async function sendInvite(candId, candName) {
       const hrSender = document.getElementById("hrSender_" + candId).value.trim();
       const inviteText = document.getElementById("inviteMsg_" + candId).value.trim();
 
@@ -192,31 +238,40 @@
         return;
       }
 
-      const invites = getInvites();
-      invites.unshift({
+      const invite = {
         id: "inv_" + Date.now(),
         candId,
         candName,
         hrSender,
         inviteText,
         sentAt: new Date().toLocaleString("en-IN")
-      });
-      localStorage.setItem(INVITE_KEY, JSON.stringify(invites));
+      };
+
+      invitesCache.unshift(invite);
+      localStorage.setItem(INVITE_KEY, JSON.stringify(invitesCache));
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "invite", invite })
+        });
+      } catch (err) {}
 
       document.getElementById("hrSender_" + candId).value = "";
       document.getElementById("inviteMsg_" + candId).value = "";
       document.getElementById("inviteBox_" + candId).style.display = "none";
       alert(`Invite message "${candName}" ke liye bhej diya gaya hai!`);
+      renderInvites();
     }
 
     function renderInvites() {
-      const invites = getInvites();
       const container = document.getElementById("invitesList");
-      if (invites.length === 0) {
+      if (invitesCache.length === 0) {
         container.innerHTML = `<div class="invite-item">Abhi koi invite message nahi aaya hai. "HR / Founder" tab se ek test invite bhej kar dekhein.</div>`;
         return;
       }
-      container.innerHTML = invites.map((inv) => `
+      container.innerHTML = invitesCache.map((inv) => `
         <div class="invite-item">
           <strong>To Candidate:</strong> ${inv.candName} <br>
           <strong>From (HR / Founder):</strong> ${inv.hrSender} <br>
@@ -228,18 +283,20 @@
 
     function renderCandidates() {
       const budget = Number(document.getElementById("hrBudget").value) || Infinity;
+      const selectedIndustry = document.getElementById("hrIndustry").value;
       const keyword = document.getElementById("hrKeyword").value.trim().toLowerCase();
       const list = document.getElementById("candidateList");
-      const profiles = getProfiles();
 
-      const filtered = profiles.filter((p) => {
+      const filtered = profilesCache.filter((p) => {
         const withinBudget = p.salary <= budget;
+        const matchesInd = !selectedIndustry || p.industry === selectedIndustry;
         const matchesKeyword =
           !keyword ||
           p.role.toLowerCase().includes(keyword) ||
           p.city.toLowerCase().includes(keyword) ||
-          p.name.toLowerCase().includes(keyword);
-        return withinBudget && matchesKeyword;
+          p.name.toLowerCase().includes(keyword) ||
+          (p.industry && p.industry.toLowerCase().includes(keyword));
+        return withinBudget && matchesInd && matchesKeyword;
       });
 
       if (filtered.length === 0) {
@@ -249,7 +306,7 @@
 
       list.innerHTML = filtered.map((p) => `
         <div class="card">
-          <div class="card-title">${p.name} — ${p.role}</div>
+          <div class="card-title">${p.name} — ${p.role} <span class="badge-ind">${p.industry || "General"}</span></div>
           <div class="meta">
             <strong>City:</strong> ${p.city} | <strong>Experience:</strong> ${p.exp} yrs<br>
             <strong>Experience Letter:</strong> ${p.expLetter}<br>
@@ -272,7 +329,7 @@
       `).join("");
     }
 
-    renderInvites();
+    syncFromWorker();
   </script>
 </body>
 </html>
